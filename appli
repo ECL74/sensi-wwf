@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Maraude WWF">
+<meta name="theme-color" content="#1B4332">
+<title>Sensibilisation WWF</title>
+<style>
+  :root {
+    --forest: #1B4332;
+    --forest-mid: #2D6A4F;
+    --forest-light: #40916C;
+    --sage: #74C69D;
+    --mist: #D8F3DC;
+    --snow: #F0F7F4;
+    --stone: #8D99AE;
+    --rock: #4A4E69;
+    --amber: #F4A261;
+    --sky: #E9F5DB;
+    --text: #1a2a1e;
+    --text-muted: #5a7a66;
+    --card-bg: #ffffff;
+    --bg: #EEF5F0;
+    --border: rgba(45,106,79,0.15);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 12px rgba(27,67,50,0.10);
+    --shadow-lg: 0 8px 32px rgba(27,67,50,0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; color: var(--text); }
+  
+  /* HEADER */
+  .header {
+    background: linear-gradient(160deg, var(--forest) 0%, var(--forest-mid) 100%);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .header-mountain {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 40px; opacity: 0.15;
+  }
+  .header-inner {
+    position: relative; z-index: 1;
+    padding: 20px 20px 0;
+  }
+  .header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .wwf-pill {
+    background: #F5A623; color: #000; font-weight: 800;
+    font-size: 13px; padding: 4px 10px; border-radius: 6px; letter-spacing: .3px;
+  }
+  .header-title { color: #fff; font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+  .header-sub { color: rgba(255,255,255,.6); font-size: 12px; margin-top: 1px; }
+  .counter-badge {
+    margin-left: auto;
+    background: rgba(255,255,255,.15);
+    border: 1px solid rgba(255,255,255,.25);
+    color: #fff; font-size: 13px; font-weight: 600;
+    padding: 4px 12px; border-radius: 20px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  
+  /* TABS */
+  .tabs { display: flex; gap: 0; position: relative; z-index: 1; margin-top: 16px; }
+  .tab {
+    flex: 1; padding: 12px 8px; background: transparent; border: none;
+    color: rgba(255,255,255,.55); font-size: 13px; font-weight: 600;
+    cursor: pointer; letter-spacing: .2px; transition: color .2s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    border-bottom: 2.5px solid transparent;
+    font-family: inherit;
+  }
+  .tab.active { color: #fff; border-bottom-color: var(--sage); }
+  .tab svg { width: 16px; height: 16px; }
+
+  /* CONTENT */
+  .page { display: none; padding: 16px; padding-bottom: 32px; }
+  .page.active { display: block; }
+  
+  /* SECTION CARDS */
+  .card {
+    background: var(--card-bg); border-radius: var(--radius);
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+    padding: 18px; margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 10.5px; font-weight: 700; color: var(--forest-light);
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .card-title svg { width: 14px; height: 14px; }
+  
+  /* COUNTERS */
+  .counter-row { display: flex; align-items: center; justify-content: space-between; padding: 4px 0; }
+  .counter-row + .counter-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .counter-label { font-size: 15px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .counter-emoji { font-size: 20px; }
+  .counter-ctrl { display: flex; align-items: center; gap: 0; background: var(--snow); border-radius: 30px; border: 1px solid var(--border); overflow: hidden; }
+  .counter-btn {
+    width: 40px; height: 40px; border: none; background: transparent;
+    font-size: 22px; line-height: 1; cursor: pointer; color: var(--forest-mid);
+    transition: background .15s; display: flex; align-items: center; justify-content: center;
+  }
+  .counter-btn:active { background: var(--mist); }
+  .counter-val { min-width: 36px; text-align: center; font-size: 18px; font-weight: 700; color: var(--forest); }
+
+  /* TOGGLE (oui/non) */
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .toggle-label { font-size: 15px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .toggle-switch { display: flex; gap: 6px; }
+  .toggle-opt { display: none; }
+  .toggle-opt + label {
+    padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: 1.5px solid var(--border); background: var(--snow);
+    color: var(--text-muted); transition: all .15s;
+  }
+  .toggle-opt:checked + label { background: var(--forest); color: #fff; border-color: var(--forest); }
+
+  /* PROFILES */
+  .profiles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .prof-opt { display: none; }
+  .prof-opt + label {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border); background: var(--snow);
+    font-size: 13px; color: var(--text-muted); cursor: pointer;
+    transition: all .15s; font-weight: 500;
+  }
+  .prof-opt + label .prof-icon { font-size: 18px; }
+  .prof-opt:checked + label { background: var(--mist); color: var(--forest); border-color: var(--sage); font-weight: 600; }
+  .autre-prof-input { margin-top: 8px; display: none; }
+
+  /* SELECT */
+  select, input[type=text], textarea {
+    width: 100%; padding: 12px 14px;
+    border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 15px; font-family: inherit; background: var(--snow); color: var(--text);
+    outline: none; appearance: none; -webkit-appearance: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232D6A4F' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+  select:focus, input:focus, textarea:focus { border-color: var(--forest-light); box-shadow: 0 0 0 3px rgba(64,145,108,.15); background: #fff; }
+  textarea { resize: vertical; min-height: 72px; }
+  .input-group { margin-bottom: 10px; }
+  .input-group:last-child { margin-bottom: 0; }
+  .input-label { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 5px; display: block; }
+
+  /* EMOJI SCALE */
+  .scale-wrap { padding: 4px 0; }
+  .scale-btns { display: flex; gap: 6px; margin: 10px 0 6px; }
+  .scale-btn {
+    flex: 1; aspect-ratio: 1; border: 2px solid var(--border);
+    border-radius: 12px; background: var(--snow); cursor: pointer;
+    font-size: 22px; display: flex; align-items: center; justify-content: center;
+    transition: all .15s; position: relative;
+  }
+  .scale-btn.selected { border-color: var(--forest-mid); background: var(--mist); transform: scale(1.12); box-shadow: 0 3px 10px rgba(27,67,50,.2); }
+  .scale-hint { display: flex; justify-content: space-between; font-size: 10px; color: var(--stone); }
+
+  /* DOG SCALE */
+  .dog-scale-btns { display: flex; justify-content: space-around; align-items: center; margin: 6px 0 0; }
+  .dog-btn {
+    flex: 1; padding: 10px 2px; border: none; border-radius: 8px;
+    background: transparent; cursor: pointer; font-size: 30px;
+    text-align: center; transition: all .2s; opacity: 0.3; line-height: 1;
+  }
+  .dog-btn .dog-icons { display: none; }
+  .dog-btn.selected { opacity: 1; transform: scale(1.2); filter: drop-shadow(0 2px 6px rgba(27,67,50,.2)); }
+  .dog-btn:not(.selected):hover { opacity: 0.55; }
+
+  /* SUBMIT */
+  .btn-submit {
+    width: 100%; padding: 16px; margin-top: 6px;
+    background: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 100%);
+    color: #fff; border: none; border-radius: var(--radius);
+    font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit;
+    letter-spacing: .2px; box-shadow: 0 4px 16px rgba(27,67,50,.3);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-submit:active { transform: scale(.98); box-shadow: 0 2px 8px rgba(27,67,50,.25); }
+
+  /* INSTALL HINT */
+  .install-hint {
+    background: linear-gradient(135deg, #fff8e7, #fffbf0);
+    border: 1px solid rgba(244,162,97,.35); border-radius: var(--radius);
+    padding: 14px 16px; margin-bottom: 12px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .install-hint-icon { font-size: 24px; flex-shrink: 0; margin-top: 1px; }
+  .install-hint-text { font-size: 12.5px; color: var(--rock); line-height: 1.5; }
+  .install-hint-text strong { color: var(--text); }
+
+  /* DATA LIST */
+  .data-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .data-count { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+  .btn-export {
+    padding: 9px 16px; background: var(--forest); color: #fff;
+    border: none; border-radius: 20px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 6px;
+    box-shadow: 0 2px 8px rgba(27,67,50,.25); transition: opacity .15s;
+  }
+  .btn-export:active { opacity: .85; }
+
+  .record {
+    background: var(--card-bg); border-radius: var(--radius);
+    border: 1px solid var(--border); box-shadow: var(--shadow);
+    padding: 14px 16px; margin-bottom: 10px; transition: box-shadow .2s;
+  }
+  .record-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .record-lieu { font-weight: 700; font-size: 15px; color: var(--forest); display: flex; align-items: center; gap: 6px; }
+  .record-date { font-size: 11px; color: var(--stone); margin-top: 2px; }
+  .record-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .chip {
+    font-size: 11.5px; padding: 3px 9px; border-radius: 14px; font-weight: 600;
+    background: var(--sky); color: var(--forest-mid);
+  }
+  .chip.dog { background: #fff3e0; color: #bf6a02; }
+  .chip.nat { background: #e8eaf6; color: #3949ab; }
+  .record-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+  .record-grid span strong { color: var(--text); font-weight: 600; }
+  .record-note { font-size: 12px; color: var(--text-muted); background: var(--snow); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-style: italic; }
+  .btn-edit {
+    font-size: 12px; padding: 7px 14px; background: transparent;
+    border: 1.5px solid var(--border); border-radius: 20px;
+    cursor: pointer; font-family: inherit; color: var(--forest-mid); font-weight: 600;
+    display: flex; align-items: center; gap: 5px; transition: all .15s;
+  }
+  .btn-edit:active { background: var(--mist); }
+  .stars { color: var(--amber); font-size: 13px; }
+  .stars-empty { color: var(--border); }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 50px 20px; color: var(--stone); }
+  .empty-icon { font-size: 52px; display: block; margin-bottom: 12px; }
+  .empty p { font-size: 14px; }
+
+  /* MODAL */
+  .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 300; display: none; align-items: flex-end; backdrop-filter: blur(2px); }
+  .backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: 20px 20px 0 0; padding: 20px; width: 100%; max-height: 82vh; overflow-y: auto; }
+  .modal-handle { width: 40px; height: 4px; background: #ddd; border-radius: 2px; margin: 0 auto 16px; }
+  .modal h3 { font-size: 16px; font-weight: 700; color: var(--forest); margin-bottom: 16px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 16px; position: sticky; bottom: 0; background: #fff; padding-top: 12px; }
+  .btn-cancel { flex: 1; padding: 12px; background: var(--snow); border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 14px; cursor: pointer; font-family: inherit; font-weight: 600; color: var(--text-muted); }
+  .btn-save { flex: 1.5; padding: 12px; background: var(--forest); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 14px; cursor: pointer; font-family: inherit; font-weight: 700; }
+  .edit-field { margin-bottom: 12px; }
+  .edit-field label { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .7px; margin-bottom: 5px; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(10px);
+    background: var(--forest); color: #fff; padding: 11px 22px; border-radius: 24px;
+    font-size: 13.5px; font-weight: 600; z-index: 999; opacity: 0;
+    transition: opacity .3s, transform .3s; pointer-events: none; white-space: nowrap;
+    box-shadow: 0 6px 20px rgba(27,67,50,.35);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* OFFLINE BANNER */
+  .offline-banner {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 400;
+    background: var(--amber); color: #7a3b00; font-size: 12.5px; font-weight: 600;
+    text-align: center; padding: 6px; display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="offline-banner" id="offline-banner">⚡ Mode hors-ligne — données sauvegardées localement</div>
+
+<div class="header">
+  <svg class="header-mountain" viewBox="0 0 400 40" fill="white" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="0,40 60,10 120,30 180,5 240,25 300,8 360,20 400,12 400,40"/>
+  </svg>
+  <div class="header-inner">
+    <div class="header-top">
+      <span class="wwf-pill">WWF</span>
+      <div>
+        <div class="header-title">Sensibilisation WWF</div>
+        <div class="header-sub">Maraude en montagne</div>
+      </div>
+      <div class="counter-badge" id="total-badge">
+        <span>🗂</span><span id="total-count">0</span>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('form',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Saisie
+      </button>
+      <button class="tab" onclick="switchTab('data',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
+        Données
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FORM PAGE ===== -->
+<div class="page active" id="page-form">
+
+  <div class="install-hint">
+    <div class="install-hint-icon">📲</div>
+    <div class="install-hint-text">
+      <strong>Installer l'appli (fonctionne sans réseau)</strong><br>
+      iPhone : bouton Partager → "Sur l'écran d'accueil" &nbsp;•&nbsp; Android : menu ⋮ → "Ajouter à l'écran d'accueil"
+    </div>
+  </div>
+
+  <!-- PERSONNES -->
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Personnes rencontrées
+    </div>
+    <div class="counter-row">
+      <div class="counter-label"><span class="counter-emoji">🧑</span> Adultes</div>
+      <div class="counter-ctrl">
+        <button class="counter-btn" onclick="change('adults',-1)">−</button>
+        <div class="counter-val" id="adults-val">0</div>
+        <button class="counter-btn" onclick="change('adults',1)">+</button>
+      </div>
+    </div>
+    <div class="counter-row">
+      <div class="counter-label"><span class="counter-emoji">🧒</span> Enfants</div>
+      <div class="counter-ctrl">
+        <button class="counter-btn" onclick="change('children',-1)">−</button>
+        <div class="counter-val" id="children-val">0</div>
+        <button class="counter-btn" onclick="change('children',1)">+</button>
+      </div>
+    </div>
+    <div class="toggle-row">
+      <div class="toggle-label"><span class="counter-emoji">🐕</span> Chien domestique</div>
+      <div class="toggle-switch">
+        <input type="radio" class="toggle-opt" name="dog" id="dog-non" value="non" checked>
+        <label for="dog-non">Non</label>
+        <input type="radio" class="toggle-opt" name="dog" id="dog-oui" value="oui">
+        <label for="dog-oui">Oui</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFIL -->
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Profil <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;color:var(--stone)"> — plusieurs choix</span>
+    </div>
+    <div class="profiles-grid">
+      <input type="checkbox" class="prof-opt" id="p1" name="profile" value="Randonneur">
+      <label for="p1"><span class="prof-icon">🥾</span> Randonneur</label>
+      <input type="checkbox" class="prof-opt" id="p2" name="profile" value="Traileur">
+      <label for="p2"><span class="prof-icon">🏃</span> Traileur</label>
+      <input type="checkbox" class="prof-opt" id="p3" name="profile" value="VTTiste">
+      <label for="p3"><span class="prof-icon">🚵</span> VTTiste</label>
+      <input type="checkbox" class="prof-opt" id="p4" name="profile" value="Éleveur">
+      <label for="p4"><span class="prof-icon">🐄</span> Éleveur</label>
+      <input type="checkbox" class="prof-opt" id="p5" name="profile" value="Local">
+      <label for="p5"><span class="prof-icon">🏡</span> Local</label>
+      <input type="checkbox" class="prof-opt" id="p6" name="profile" value="Nouvel habitant dans la région">
+      <label for="p6"><span class="prof-icon">🗺️</span> Nouvel habitant</label>
+      <input type="checkbox" class="prof-opt" id="p7" name="profile" value="Touriste">
+      <label for="p7"><span class="prof-icon">📷</span> Touriste</label>
+      <input type="checkbox" class="prof-opt" id="p8" name="profile" value="Autre" onchange="toggleAutreProf()">
+      <label for="p8"><span class="prof-icon">➕</span> Autre</label>
+    </div>
+    <div class="autre-prof-input" id="autre-prof-div">
+      <input type="text" id="autre-prof" placeholder="Préciser le profil…">
+    </div>
+  </div>
+
+  <!-- LIEU -->
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Lieu
+    </div>
+    <select id="lieu" onchange="toggleAutreLieu()">
+      <option value="">Sélectionner un lieu…</option>
+      <option>Charamillon</option>
+      <option>Chailloux</option>
+      <option>Col de Cenise</option>
+      <option>Col de Jaillet</option>
+      <option>Col de la Colombière</option>
+      <option>Croisse Baulet</option>
+      <option>Doran</option>
+      <option>Flaine</option>
+      <option>La Combaz</option>
+      <option>La Flégère</option>
+      <option>Le Brévent</option>
+      <option>Mayères</option>
+      <option>Mont d'Arbois</option>
+      <option>Nancy sur Cluses</option>
+      <option>Pelluaz</option>
+      <option>Platé</option>
+      <option>Plateau de l'Are</option>
+      <option>Porcherey</option>
+      <option>Varan</option>
+      <option value="Autre">Autre…</option>
+    </select>
+    <div id="autre-lieu-div" style="display:none;margin-top:8px">
+      <input type="text" id="autre-lieu" placeholder="Préciser le lieu…">
+    </div>
+  </div>
+
+  <!-- NATIONALITÉ -->
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Nationalité
+    </div>
+    <select id="nationalite" onchange="toggleNat()">
+      <option value="">Sélectionner…</option>
+      <option>Américain</option>
+      <option>Anglais</option>
+      <option>Australien</option>
+      <option>Belge</option>
+      <option>Canadien</option>
+      <option>Colombien</option>
+      <option>Danois</option>
+      <option>Espagnol</option>
+      <option>Français</option>
+      <option>Grec</option>
+      <option>Hollandais</option>
+      <option>Hongrois</option>
+      <option>Indien</option>
+      <option>Irlandais</option>
+      <option>Italien</option>
+      <option>Japonais</option>
+      <option>Néo-zélandais</option>
+      <option>Suédois</option>
+      <option>Tchèque</option>
+      <option>Turc</option>
+      <option value="Autre">Autre…</option>
+    </select>
+    <div id="autre-nat-div" style="display:none;margin-top:8px">
+      <input type="text" id="autre-nat" placeholder="Préciser la nationalité…">
+    </div>
+    <div id="dept-div" style="display:none;margin-top:8px">
+      <input type="text" id="dept" placeholder="Département (ex : 74, 38…)">
+    </div>
+  </div>
+
+  <!-- INTÉRÊT -->
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      Degré d'intérêt
+    </div>
+    <div class="scale-wrap">
+      <div class="scale-btns" id="interet-btns">
+        <button class="scale-btn" onclick="setScale('interet',1,this)" title="Pas du tout">😠</button>
+        <button class="scale-btn" onclick="setScale('interet',2,this)" title="Peu intéressé">😒</button>
+        <button class="scale-btn" onclick="setScale('interet',3,this)" title="Neutre">😐</button>
+        <button class="scale-btn" onclick="setScale('interet',4,this)" title="Intéressé">🙂</button>
+        <button class="scale-btn" onclick="setScale('interet',5,this)" title="Très intéressé">😄</button>
+      </div>
+      <div class="scale-hint"><span>Pas intéressé</span><span id="interet-txt"></span><span>Très intéressé</span></div>
+    </div>
+  </div>
+
+  <!-- PATOUS -->
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5M14.267 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"/><path d="M8 14v.5M16 14v.5M11.25 16.25h1.5L12 17z"/><path d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-3.272 8-6.444c0-1.061-.162-2.2-.493-3.309m-9.243-6.082A8.801 8.801 0 0 1 12 5c.78 0 1.5.108 2.161.306"/></svg>
+      Connaissance des gestes face aux patous
+    </div>
+    <div class="scale-wrap">
+      <div class="scale-hint" style="margin-bottom:6px"><span>Aucune connaissance</span><span id="patou-txt"></span><span>Très bonne</span></div>
+      <div class="dog-scale-btns" id="patou-btns">
+        <button class="dog-btn" onclick="setScale('patou',1,this)">🐕</button>
+        <button class="dog-btn" onclick="setScale('patou',2,this)">🐕</button>
+        <button class="dog-btn" onclick="setScale('patou',3,this)">🐕</button>
+        <button class="dog-btn" onclick="setScale('patou',4,this)">🐕</button>
+        <button class="dog-btn" onclick="setScale('patou',5,this)">🐕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Observations libres
+    </div>
+    <textarea id="notes" placeholder="Informations complémentaires, contexte, comportement, remarques…"></textarea>
+  </div>
+
+  <button class="btn-submit" onclick="saveRecord()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    Enregistrer la rencontre
+  </button>
+  <div style="height:28px"></div>
+</div>
+
+<!-- ===== DATA PAGE ===== -->
+<div class="page" id="page-data">
+  <div class="data-toolbar">
+    <div class="data-count" id="data-count">0 fiche</div>
+    <button class="btn-export" onclick="exportCSV()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export Excel
+    </button>
+  </div>
+  <div id="records-list"></div>
+  <div style="height:28px"></div>
+</div>
+
+<!-- MODAL EDIT -->
+<div class="backdrop" id="modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>✏️ Modifier la fiche</h3>
+    <div id="modal-fields"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+      <button class="btn-save" onclick="saveEdit()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'wwf_maraude_v2';
+let records = [];
+let counts = {adults:0, children:0};
+let scales = {interet:0, patou:0};
+let editId = null;
+
+// LOAD
+function load() {
+  try { records = JSON.parse(localStorage.getItem(KEY)||'[]'); } catch(e) { records=[]; }
+  updateBadge();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(records)); } catch(e) { toast('⚠️ Stockage plein'); }
+}
+
+// OFFLINE
+window.addEventListener('offline', ()=>{ document.getElementById('offline-banner').style.display='block'; });
+window.addEventListener('online', ()=>{ document.getElementById('offline-banner').style.display='none'; });
+if (!navigator.onLine) document.getElementById('offline-banner').style.display='block';
+
+// TABS
+function switchTab(t, btn) {
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+t).classList.add('active');
+  if(t==='data') renderRecords();
+}
+
+// COUNTERS
+function change(k, d) {
+  counts[k] = Math.max(0, counts[k]+d);
+  document.getElementById(k+'-val').textContent = counts[k];
+}
+
+// PROFILES
+function toggleAutreProf() {
+  const cb = document.getElementById('p8');
+  document.getElementById('autre-prof-div').style.display = cb.checked?'block':'none';
+}
+
+// LIEU AUTRE
+function toggleAutreLieu() {
+  const v = document.getElementById('lieu').value;
+  document.getElementById('autre-lieu-div').style.display = (v==='Autre')?'block':'none';
+}
+
+// NATIONALITY
+function toggleNat() {
+  const v = document.getElementById('nationalite').value;
+  document.getElementById('dept-div').style.display = (v==='Français')?'block':'none';
+  document.getElementById('autre-nat-div').style.display = (v==='Autre')?'block':'none';
+}
+
+// SCALES
+const scaleLabels = {
+  interet: ['','😠 Pas du tout','😒 Peu intéressé','😐 Neutre','🙂 Intéressé','😄 Très intéressé'],
+  patou: ['','Aucune connaissance','Faible','Moyenne','Bonne','Excellente']
+};
+function setScale(k, v, btn) {
+  scales[k] = v;
+  const container = document.getElementById(k+'-btns');
+  container.querySelectorAll('button').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById(k+'-txt').textContent = scaleLabels[k][v];
+}
+
+// COLLECT FORM
+function collectForm() {
+  const profiles = [];
+  document.querySelectorAll('input[name="profile"]:checked').forEach(cb=>{
+    if(cb.value==='Autre'){
+      const p=document.getElementById('autre-prof').value.trim();
+      profiles.push(p?'Autre: '+p:'Autre');
+    } else profiles.push(cb.value);
+  });
+  let nat = document.getElementById('nationalite').value;
+  if(nat==='Autre') nat=document.getElementById('autre-nat').value.trim()||'Autre';
+  const dept = document.getElementById('dept').value.trim();
+  const natFull = nat==='Français'&&dept?nat+' ('+dept+')':nat;
+  let lieu = document.getElementById('lieu').value;
+  if(lieu==='Autre'){lieu=document.getElementById('autre-lieu').value.trim()||'Autre';}
+  return {
+    id: Date.now(),
+    date: new Date().toLocaleDateString('fr-FR'),
+    time: new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),
+    adults: counts.adults,
+    children: counts.children,
+    dog: document.querySelector('input[name="dog"]:checked').value,
+    profiles: profiles.join(', '),
+    lieu: lieu,
+    nationalite: natFull,
+    interet: scales.interet,
+    patou: scales.patou,
+    notes: document.getElementById('notes').value.trim()
+  };
+}
+
+// SAVE
+function saveRecord() {
+  const d = collectForm();
+  if(!d.lieu){ toast('⚠️ Sélectionnez un lieu'); return; }
+  if(d.adults===0&&d.children===0){ toast('⚠️ Indiquez au moins 1 personne'); return; }
+  records.unshift(d);
+  save(); updateBadge();
+  toast('✅ Rencontre enregistrée !');
+  resetForm();
+}
+
+// RESET
+function resetForm() {
+  counts={adults:0,children:0};
+  document.getElementById('adults-val').textContent='0';
+  document.getElementById('children-val').textContent='0';
+  document.getElementById('dog-non').checked=true;
+  document.querySelectorAll('input[name="profile"]').forEach(cb=>cb.checked=false);
+  document.getElementById('autre-prof-div').style.display='none';
+  document.getElementById('autre-prof').value='';
+  document.getElementById('lieu').value='';
+  document.getElementById('autre-lieu-div').style.display='none';
+  document.getElementById('autre-lieu').value='';
+  document.getElementById('nationalite').value='';
+  document.getElementById('dept-div').style.display='none';
+  document.getElementById('autre-nat-div').style.display='none';
+  document.getElementById('dept').value='';
+  document.getElementById('autre-nat').value='';
+  scales={interet:0,patou:0};
+  document.querySelectorAll('.scale-btn,.dog-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('interet-txt').textContent='';
+  document.getElementById('patou-txt').textContent='';
+  document.getElementById('notes').value='';
+}
+
+// BADGE
+function updateBadge() {
+  document.getElementById('total-count').textContent = records.length;
+  document.getElementById('data-count').textContent = records.length + (records.length<=1?' fiche':' fiches');
+}
+
+// STARS
+function stars(n) {
+  return '<span class="stars">'+'★'.repeat(n||0)+'</span><span class="stars-empty">'+'☆'.repeat(5-(n||0))+'</span>';
+}
+
+// RENDER LIST
+function renderRecords() {
+  updateBadge();
+  const el = document.getElementById('records-list');
+  if(!records.length) {
+    el.innerHTML='<div class="empty"><span class="empty-icon">🏔️</span><p>Aucune rencontre enregistrée.<br>Démarrez la saisie depuis l\'onglet Saisie.</p></div>';
+    return;
+  }
+  el.innerHTML = records.map(r=>`
+    <div class="record">
+      <div class="record-head">
+        <div>
+          <div class="record-lieu">📍 ${r.lieu||'—'}</div>
+          <div class="record-date">${r.date}${r.time?' à '+r.time:''}</div>
+        </div>
+        <div>
+          <div class="chip">👥 ${r.adults}A / ${r.children}E</div>
+        </div>
+      </div>
+      <div class="record-chips">
+        ${r.dog==='oui'?'<span class="chip dog">🐕 Chien</span>':''}
+        ${r.nationalite?'<span class="chip nat">🌍 '+r.nationalite+'</span>':''}
+        ${r.profiles?r.profiles.split(', ').map(p=>'<span class="chip">'+p+'</span>').join(''):''}
+      </div>
+      <div class="record-grid">
+        <span><strong>Intérêt :</strong> ${stars(r.interet)}</span>
+        <span><strong>Patous :</strong> ${r.patou||0}/5 🐕</span>
+      </div>
+      ${r.notes?'<div class="record-note">"'+r.notes+'"</div>':''}
+      <button class="btn-edit" onclick="openEdit(${r.id})">✏️ Modifier</button>
+    </div>
+  `).join('');
+}
+
+// EDIT
+function openEdit(id) {
+  editId = id;
+  const r = records.find(x=>x.id===id);
+  if(!r) return;
+  const lieux = ['Charamillon','Chailloux','Col de Cenise','Col de Jaillet','Col de la Colombière','Croisse Baulet','Doran','Flaine','La Combaz','La Flégère','Le Brévent','Mayères','Mont d\'Arbois','Nancy sur Cluses','Pelluaz','Platé','Plateau de l\'Are','Porcherey','Varan'];
+  document.getElementById('modal-fields').innerHTML=`
+    <div class="edit-field"><label>Adultes</label><input type="number" id="e-adults" value="${r.adults}" min="0"></div>
+    <div class="edit-field"><label>Enfants</label><input type="number" id="e-children" value="${r.children}" min="0"></div>
+    <div class="edit-field"><label>Chien domestique</label><select id="e-dog"><option ${r.dog==='non'?'selected':''}>non</option><option ${r.dog==='oui'?'selected':''}>oui</option></select></div>
+    <div class="edit-field"><label>Profil(s)</label><input type="text" id="e-profiles" value="${r.profiles}"></div>
+    <div class="edit-field"><label>Lieu</label><select id="e-lieu"><option value="">—</option>${lieux.map(l=>`<option ${r.lieu===l?'selected':''}>${l}</option>`).join('')}</select></div>
+    <div class="edit-field"><label>Nationalité</label><input type="text" id="e-nat" value="${r.nationalite}"></div>
+    <div class="edit-field"><label>Intérêt (0–5)</label><input type="number" id="e-interet" value="${r.interet||0}" min="0" max="5"></div>
+    <div class="edit-field"><label>Connaissance patous (0–5)</label><input type="number" id="e-patou" value="${r.patou||0}" min="0" max="5"></div>
+    <div class="edit-field"><label>Notes</label><textarea id="e-notes">${r.notes||''}</textarea></div>
+  `;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); editId=null; }
+function saveEdit() {
+  const idx = records.findIndex(x=>x.id===editId);
+  if(idx===-1) return;
+  records[idx]={...records[idx],
+    adults: parseInt(document.getElementById('e-adults').value)||0,
+    children: parseInt(document.getElementById('e-children').value)||0,
+    dog: document.getElementById('e-dog').value,
+    profiles: document.getElementById('e-profiles').value,
+    lieu: document.getElementById('e-lieu').value,
+    nationalite: document.getElementById('e-nat').value,
+    interet: parseInt(document.getElementById('e-interet').value)||0,
+    patou: parseInt(document.getElementById('e-patou').value)||0,
+    notes: document.getElementById('e-notes').value
+  };
+  save(); renderRecords(); closeModal();
+  toast('✅ Fiche modifiée !');
+}
+
+// CSV EXPORT
+function exportCSV() {
+  if(!records.length){ toast('Aucune donnée à exporter'); return; }
+  const H=['Date','Heure','Adultes','Enfants','Chien domestique','Profil(s)','Lieu','Nationalité','Intérêt (1-5)','Connaissance patous (1-5)','Observations'];
+  const rows=records.map(r=>[r.date,r.time,r.adults,r.children,r.dog,r.profiles,r.lieu,r.nationalite,r.interet||0,r.patou||0,r.notes].map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(';'));
+  const csv='\uFEFF'+[H.join(';'),...rows].join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='wwf_maraude_'+new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')+'.csv';
+  a.click();
+  toast('📊 Export téléchargé !');
+}
+
+// TOAST
+function toast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// SERVICE WORKER (inline, hors-ligne)
+if('serviceWorker' in navigator) {
+  const sw=`
+    const CACHE='wwf-maraude-v1';
+    self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/']))); self.skipWaiting(); });
+    self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k))))); });
+    self.addEventListener('fetch',e=>{ e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('/')))); });
+  `;
+  const blob=new Blob([sw],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+
+load();
+</script>
+</body>
+</html>
